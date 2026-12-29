@@ -1,4 +1,3 @@
-
 /*
    MIT License
 
@@ -25,16 +24,42 @@
 
 #include "LuaState.hpp"
 
+#include <cstdio>
+#include <new>
+
 using namespace LuaCpp::Engine;
+
+namespace {
+	StateParams defaultParams;
+
+	int panic(lua_State *L) {
+		const char *msg = lua_tostring(L, -1);
+		std::fprintf(stderr, "Lua panic: %s\n", msg ? msg : "(non-string error)");
+		return 0;
+	}
+
+	lua_State *createState(StateParams params) {
+		lua_State *L = lua_newstate(params.allocator, params.userData);
+		if (L == nullptr) {
+			throw std::bad_alloc();
+		}
+		lua_atpanic(L, panic);
+		return L;
+	}
+}
+
+void LuaState::setDefaultAllocator(StateParams params) {
+	defaultParams = params;
+}
 
 LuaState::LuaState() {
 	shared = false;
-	L = luaL_newstate();
+	L = defaultParams.allocator ? createState(defaultParams) : luaL_newstate();
 }
 
 LuaState::LuaState(StateParams params) {
    shared = false;
-   L = lua_newstate(params.allocator, params.userData);
+   L = createState(params);
 }
 
 LuaState::~LuaState() {

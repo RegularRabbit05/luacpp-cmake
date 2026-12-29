@@ -71,6 +71,14 @@ namespace LuaCpp {
 			explicit LuaState(StateParams params);
 
 			/**
+			 * @brief Sets the allocator used by every LuaState() created afterwards
+			 *
+			 * @details
+			 * Call once at startup, before any state is created (not thread safe).
+			 */
+			static void setDefaultAllocator(StateParams params);
+
+			/**
 			 * @brief Constructor that creates a new state
 			 *
 			 * @details
